@@ -1,0 +1,40 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: "Lab IaC - Recursos en us-east-1b"
+
+Resources:
+  MiVPC:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/16
+      Tags:
+        - Key: Name
+          Value: VPC-Lab-IaC
+
+  SubnetAZ1B:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref MiVPC
+      CidrBlock: 10.0.2.0/24
+      AvailabilityZone: us-east-1b
+      MapPublicIpOnLaunch: true
+
+  InstanciaEC2_Secundaria:
+    Type: AWS::EC2::Instance
+    Properties:
+      InstanceType: t2.micro
+      ImageId: ami-0c02fb55956c7d316
+      SubnetId: !Ref SubnetAZ1B
+
+  VolumenEBS2:
+    Type: AWS::EC2::Volume
+    Properties:
+      AvailabilityZone: us-east-1b
+      Size: 20
+      VolumeType: gp3
+
+  AdjuntarVolumen2:
+    Type: AWS::EC2::VolumeAttachment
+    Properties:
+      InstanceId: !Ref InstanciaEC2_Secundaria
+      VolumeId: !Ref VolumenEBS2
+      Device: /dev/xvdg
